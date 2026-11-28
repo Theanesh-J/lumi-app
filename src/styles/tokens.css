@@ -1,0 +1,59 @@
+/*
+ * LUMI DESIGN TOKENS — taken from get-lumi.com.
+ * Warm paper backgrounds, chunky dark-brown outlines with hard offset shadows,
+ * mustard accent, comic-panel blues / pinks / purples, rounded Fredoka + Nunito type.
+ */
+:root {
+  /* Ink + paper */
+  --ink: #2b2621;
+  --ink-soft: #5c544b;
+  --paper: #f6f2ea;
+  --surface: #fffcf6;
+  --cream-deep: #efe6d6;
+
+  /* Section backgrounds */
+  --lavender: #ebe5f8;
+  --peach-bg: #f1cdb2;
+  --mint: #e2efe6;
+
+  /* Accents */
+  --amber: #e9a63f;
+  --amber-soft: #fbefd0;
+  --blue: #6198e0;
+  --pink: #df7079;
+  --purple: #8b7cea;
+  --mint-strong: #9fd3b0;
+  --peach-strong: #f0a27c;
+
+  /* Device illustration */
+  --device: #efdcc6;
+  --device-shade: #e2c9ad;
+  --screen: #dfe8f3;
+
+  /* Type */
+  --font-display: 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape */
+  --line: 2.5px solid var(--ink);
+  --shadow: 4px 5px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 22px;
+  --space-6: 32px;
+
+  --max-width: 460px;
+  --tap: 58px;
+
+  /* Legacy aliases used by older rules */
+  --color-text: var(--ink);
+  --color-muted: var(--ink-soft);
+}
