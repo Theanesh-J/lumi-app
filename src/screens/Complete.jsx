@@ -1,4 +1,4 @@
-import { Copy, Share2 } from 'lucide-react';
+import { Copy, Share2, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import Button from '../components/Button.jsx';
 import { Sparkle, Starburst } from '../components/Decor.jsx';
@@ -9,7 +9,7 @@ import { getActivity } from '../data/activities.js';
 import { formatClock, formatReclaimed } from '../state/format.js';
 import { canNativeShare, copyShareLink, nativeShare } from '../state/share.js';
 
-export default function Complete({ timer, onMeetLumi, onRestart }) {
+export default function Complete({ timer, onMeetLumi, onLeaderboards, onRestart }) {
   const [shareStatus, setShareStatus] = useState('');
   const full = timer.status === 'done';
   const activity = getActivity(timer.activityId);
@@ -18,7 +18,7 @@ export default function Complete({ timer, onMeetLumi, onRestart }) {
     setShareStatus((await copyShareLink()) ? 'Link copied!' : 'Couldn’t copy. Try sharing this page’s address.');
   };
   const handleShare = async () => {
-    const res = await nativeShare();
+    const res = await nativeShare(timer.minutes || 20);
     if (res === 'shared') setShareStatus('Thanks for sharing!');
     else if (res === 'unsupported') handleCopy();
   };
@@ -47,7 +47,7 @@ export default function Complete({ timer, onMeetLumi, onRestart }) {
 
         <h1 className="sticker-xl">{full ? 'Well done!' : 'Nice start!'}</h1>
         <p className="tag-box tilt-l">
-          You’ve reclaimed {full ? '20 minutes' : formatReclaimed(timer.completedMs)}.
+          You’ve reclaimed {full ? `${timer.minutes || 20} minutes` : formatReclaimed(timer.completedMs)}.
         </p>
 
         {activity && (
@@ -60,7 +60,7 @@ export default function Complete({ timer, onMeetLumi, onRestart }) {
         <p className="lead">
           {full
             ? 'A small step for you, a big step for your focus.'
-            : 'Every minute away counts. Try the full 20 next time.'}
+            : `Every minute away counts. Try the full ${timer.minutes || 20} next time.`}
         </p>
 
         <div className="share-row">
@@ -76,6 +76,10 @@ export default function Complete({ timer, onMeetLumi, onRestart }) {
         <p className="tiny share-status" aria-live="polite">
           {shareStatus}
         </p>
+
+        <Button variant="secondary" icon={Trophy} onClick={onLeaderboards}>
+          See the leaderboards
+        </Button>
 
         <button type="button" className="text-link" onClick={onRestart}>
           Try another challenge

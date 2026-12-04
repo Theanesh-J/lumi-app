@@ -6,7 +6,7 @@ export const ACTIVITIES = [
   { id: 'read', color: 'purple', title: 'Read a few pages', detail: 'Pick up a book and get lost for a bit.', icon: BookOpen },
   { id: 'tidy', color: 'amber', title: 'Tidy your workspace', detail: 'Clear the desk, clear the mind.', icon: Brush },
   { id: 'still', color: 'mint-strong', title: 'Just be, distraction-free', detail: 'No feeds, no tasks. Let your mind wander.', icon: Leaf },
-  { id: 'task', color: 'peach-strong', title: 'Do that thing you’ve been putting off', detail: 'Twenty minutes is enough to make a dent.', icon: ListChecks },
+  { id: 'task', color: 'peach-strong', title: 'Do that thing you’ve been putting off', detail: 'A few focused minutes can make a real dent.', icon: ListChecks },
 ];
 
 export const getActivity = (id) => ACTIVITIES.find((a) => a.id === id) || null;

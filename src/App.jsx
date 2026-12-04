@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getChallengeDurationMs, isDemoMode } from './config.js';
+import { DEFAULT_MINUTES, DURATION_OPTIONS, getChallengeDurationMs, isDemoMode } from './config.js';
 import ActiveChallenge from './screens/ActiveChallenge.jsx';
 import ChooseChallenge from './screens/ChooseChallenge.jsx';
 import Complete from './screens/Complete.jsx';
 import Habits from './screens/Habits.jsx';
+import Leaderboards from './screens/Leaderboards.jsx';
+import { EMPTY_PROFILE } from './components/ProfileCard.jsx';
 import MeetLumi from './screens/MeetLumi.jsx';
 import Welcome from './screens/Welcome.jsx';
 import { loadSession, saveSession } from './state/storage.js';
 import { useChallengeTimer } from './state/useChallengeTimer.js';
 
-const SCREENS = ['welcome', 'habits', 'choose', 'active', 'lumi', 'complete'];
+const SCREENS = ['welcome', 'habits', 'choose', 'active', 'lumi', 'complete', 'leaderboard'];
 
 // --- Browser-history helpers: lets the phone's back gesture move between screens. ---
 function historyDepth() {
@@ -35,7 +37,20 @@ export default function App() {
   const [dailyMinutes, setDailyMinutes] = useState(() => loadSession('lumi.daily', 192)); // 3h 12m
   const [activityId, setActivityId] = useState(() => loadSession('lumi.activity', null));
 
+  const [challengeMinutes, setChallengeMinutes] = useState(() => {
+    const m = loadSession('lumi.minutes', DEFAULT_MINUTES);
+    return DURATION_OPTIONS.includes(m) ? m : DEFAULT_MINUTES;
+  });
+  useEffect(() => saveSession('lumi.minutes', challengeMinutes), [challengeMinutes]);
+  const [lbTab, setLbTab] = useState(() => loadSession('lumi.lbTab', 'universities'));
+  // Leaderboard credit for challenges finished this session: { minutes, counted: [startedAt…] }
+  const [reclaimed, setReclaimed] = useState(() => loadSession('lumi.reclaimed', { minutes: 0, counted: [] }));
+
   useEffect(() => saveSession('lumi.screen', screen), [screen]);
+  useEffect(() => saveSession('lumi.lbTab', lbTab), [lbTab]);
+  const [profile, setProfile] = useState(() => ({ ...EMPTY_PROFILE, ...loadSession('lumi.profile', EMPTY_PROFILE) }));
+  useEffect(() => saveSession('lumi.profile', profile), [profile]);
+  useEffect(() => saveSession('lumi.reclaimed', reclaimed), [reclaimed]);
   useEffect(() => saveSession('lumi.daily', dailyMinutes), [dailyMinutes]);
   useEffect(() => saveSession('lumi.activity', activityId), [activityId]);
 
@@ -69,6 +84,16 @@ export default function App() {
   // Timer lives here so it keeps running whichever screen is shown.
   const timer = useChallengeTimer({ onComplete: () => go('complete', { replace: true }) });
 
+  // Credit each finished challenge once, in challenge-minutes (in demo mode each second counts as a minute).
+  useEffect(() => {
+    if (!timer.isFinished || !timer.startedAt || !timer.durationMs) return;
+    setReclaimed((r) => {
+      if (r.counted.includes(timer.startedAt)) return r;
+      const minutes = Math.round((timer.completedMs / timer.durationMs) * (timer.minutes || DEFAULT_MINUTES));
+      return { minutes: r.minutes + minutes, counted: [...r.counted, timer.startedAt].slice(-50) };
+    });
+  }, [timer.isFinished, timer.startedAt, timer.completedMs, timer.durationMs]);
+
   // Guard against landing on screens that don't make sense (e.g. via back button or refresh).
   let view = screen;
   if (view === 'active' && !timer.isActive) view = timer.isFinished ? 'complete' : 'choose';
@@ -80,7 +105,7 @@ export default function App() {
   }, [view]);
 
   const startChallenge = () => {
-    timer.start(activityId, getChallengeDurationMs());
+    timer.start(activityId, getChallengeDurationMs(challengeMinutes), challengeMinutes);
     go('active');
   };
   const endEarly = () => {
@@ -109,6 +134,8 @@ export default function App() {
         <ChooseChallenge
           selectedId={activityId}
           onSelect={setActivityId}
+          minutes={challengeMinutes}
+          onMinutesChange={setChallengeMinutes}
           onBack={() => back('habits')}
           onStart={startChallenge}
         />
@@ -127,15 +154,41 @@ export default function App() {
       );
       break;
     case 'complete':
-      content = <Complete timer={timer} onMeetLumi={() => go('lumi')} onRestart={restart} />;
+      content = (
+        <Complete
+          timer={timer}
+          onMeetLumi={() => go('lumi')}
+          onLeaderboards={() => go('leaderboard')}
+          onRestart={restart}
+        />
+      );
+      break;
+    case 'leaderboard':
+      content = (
+        <Leaderboards
+          tab={lbTab}
+          onTabChange={setLbTab}
+          reclaimedMinutes={reclaimed.minutes}
+          profile={profile}
+          onProfileChange={setProfile}
+          onBack={() => back(timer.isFinished ? 'complete' : 'welcome')}
+          onTakeChallenge={() => {
+            if (timer.isActive) go('active');
+            else {
+              if (timer.isFinished) timer.reset();
+              go('choose');
+            }
+          }}
+        />
+      );
       break;
     default:
-      content = <Welcome onStart={() => go('habits')} />;
+      content = <Welcome onStart={() => go('habits')} onLeaderboards={() => go('leaderboard')} />;
   }
 
   return (
     <div className="app">
-      {isDemoMode() && <div className="demo-flag">Demo mode · 20s challenge</div>}
+      {isDemoMode() && <div className="demo-flag">Demo mode · 1 min = 1 sec</div>}
       <div key={view} className="screen-transition">
         {content}
       </div>

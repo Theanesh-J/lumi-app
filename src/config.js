@@ -13,13 +13,15 @@ export const isWaitlistPlaceholder = () => WAITLIST_URL === WAITLIST_PLACEHOLDER
 export const SHARE_URL = import.meta.env.VITE_SHARE_URL || '';
 
 export const SHARE_TITLE = 'Lumi · Take 20 minutes back';
-export const SHARE_TEXT =
-  'I just took 20 minutes back from my phone with the Lumi challenge. Can you?';
+export const shareText = (minutes = DEFAULT_MINUTES) =>
+  `I just took ${minutes} minutes back from my phone with the Lumi challenge. Can you?`;
 
-export const CHALLENGE_MINUTES = 20;
+/** Challenge lengths the user can pick (minutes). 20 is the campaign default. */
+export const DURATION_OPTIONS = [5, 10, 15, 20, 30, 45, 60];
+export const DEFAULT_MINUTES = 20;
+export const CHALLENGE_MINUTES = DEFAULT_MINUTES; // kept for older imports
 
-/** Add ?demo (or #demo) to the URL to run a 20-second challenge (for judges / testing). */
-export const DEMO_SECONDS = 20;
+/** Add ?demo (or #demo) to the URL to speed challenges up: 1 minute runs as 1 second (judges / testing). */
 
 export function isDemoMode() {
   try {
@@ -29,8 +31,8 @@ export function isDemoMode() {
   }
 }
 
-export function getChallengeDurationMs() {
-  return isDemoMode() ? DEMO_SECONDS * 1000 : CHALLENGE_MINUTES * 60 * 1000;
+export function getChallengeDurationMs(minutes = DEFAULT_MINUTES) {
+  return isDemoMode() ? minutes * 1000 : minutes * 60 * 1000;
 }
 
 export function getShareUrl() {

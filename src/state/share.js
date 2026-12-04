@@ -1,13 +1,13 @@
-import { SHARE_TEXT, SHARE_TITLE, getShareUrl } from '../config.js';
+import { SHARE_TITLE, getShareUrl, shareText } from '../config.js';
 
 export const canNativeShare = () =>
   typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
 /** Opens the phone's native share sheet. Returns 'shared' | 'cancelled' | 'unsupported'. */
-export async function nativeShare() {
+export async function nativeShare(minutes) {
   if (!canNativeShare()) return 'unsupported';
   try {
-    await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: getShareUrl() });
+    await navigator.share({ title: SHARE_TITLE, text: shareText(minutes), url: getShareUrl() });
     return 'shared';
   } catch (err) {
     return err && err.name === 'AbortError' ? 'cancelled' : 'unsupported';

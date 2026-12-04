@@ -1,11 +1,12 @@
-import { Shuffle } from 'lucide-react';
+import { Shuffle, Timer } from 'lucide-react';
+import { DURATION_OPTIONS } from '../config.js';
 import { useRef } from 'react';
 import Button from '../components/Button.jsx';
 import { SectionLabel } from '../components/Decor.jsx';
 import Screen from '../components/Screen.jsx';
 import { ACTIVITIES } from '../data/activities.js';
 
-export default function ChooseChallenge({ selectedId, onSelect, onBack, onStart }) {
+export default function ChooseChallenge({ selectedId, onSelect, minutes, onMinutesChange, onBack, onStart }) {
   const listRef = useRef(null);
 
   const surprise = () => {
@@ -22,15 +23,38 @@ export default function ChooseChallenge({ selectedId, onSelect, onBack, onStart 
       onBack={onBack}
       footer={
         <Button onClick={onStart} disabled={!selectedId}>
-          {selectedId ? 'Start Challenge' : 'Pick an activity to start'}
+          {selectedId ? `Start ${minutes}-minute challenge` : 'Pick an activity to start'}
         </Button>
       }
     >
       <SectionLabel num="02">The challenge</SectionLabel>
       <h1 className="title-lg">
-        20-Minute <span className="hl">Phone-Free</span> Challenge
+        {minutes}-Minute <span className="hl">Phone-Free</span> Challenge
       </h1>
       <p className="lead">Put your phone away and complete a simple real-world task.</p>
+
+      <section className="card card--duration">
+        <p className="duration__label">
+          <Timer size={18} strokeWidth={2.4} aria-hidden="true" />
+          How long?
+        </p>
+        <div className="duration" role="radiogroup" aria-label="Challenge length in minutes">
+          {DURATION_OPTIONS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={m === minutes}
+              aria-label={`${m} minutes`}
+              className={`duration__opt ${m === minutes ? 'is-selected' : ''}`}
+              onClick={() => onMinutesChange(m)}
+            >
+              {m}
+              <span className="duration__unit">min</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <Button variant="secondary" icon={Shuffle} onClick={surprise}>
         Surprise me

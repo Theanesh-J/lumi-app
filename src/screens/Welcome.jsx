@@ -5,7 +5,7 @@ import Mascot from '../components/Mascot.jsx';
 
 const TICKER = ['Phone down', '20 minutes', 'No app to install', 'A calmer you'];
 
-export default function Welcome({ onStart }) {
+export default function Welcome({ onStart, onLeaderboards }) {
   return (
     <div className="screen screen--welcome">
       <header className="screen__header">
@@ -32,6 +32,9 @@ export default function Welcome({ onStart }) {
       <footer className="screen__footer screen__footer--flush">
         <div className="screen__footer-inner">
           <Button onClick={onStart}>Let’s go</Button>
+          <button type="button" className="text-link welcome__lb" onClick={onLeaderboards}>
+            See the leaderboards
+          </button>
         </div>
         <div className="ticker" aria-hidden="true">
           <div className="ticker__track">

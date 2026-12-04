@@ -17,6 +17,8 @@ const INITIAL = {
   endAt: null,
   remainingMs: 0, // only meaningful while paused / finished
   completedMs: 0, // time actually spent, set when finished
+  minutes: 0, // chosen challenge length
+  startedAt: null, // identifies this run (used to credit leaderboard minutes once)
 };
 
 export function useChallengeTimer({ onComplete }) {
@@ -48,10 +50,10 @@ export function useChallengeTimer({ onComplete }) {
     }
   }, [now, timer.status, timer.endAt]);
 
-  const start = useCallback((activityId, durationMs) => {
+  const start = useCallback((activityId, durationMs, minutes) => {
     const t = Date.now();
     setNow(t);
-    setTimer({ ...INITIAL, status: 'running', activityId, durationMs, endAt: t + durationMs, remainingMs: durationMs });
+    setTimer({ ...INITIAL, status: 'running', activityId, durationMs, endAt: t + durationMs, remainingMs: durationMs, minutes, startedAt: t });
   }, []);
 
   const pause = useCallback(() => {
